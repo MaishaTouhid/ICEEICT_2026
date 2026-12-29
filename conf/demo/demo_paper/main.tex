@@ -1,0 +1,225 @@
+\documentclass[10pt,a4paper]{article}
+
+% Demo manuscript. Compile on Overleaf with pdfLaTeX + BibTeX.
+% Replace all [TODO] notes before submission. This is not a final validated paper.
+\usepackage[margin=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\title{Does Query Condensation Help or Hurt? A Cost-Tier Comparative Study of LLM Answer Quality on Original versus Summarized Bangla Consumer Health Questions}
+\author{[Author Name]\\\small Department of Computer Science and Engineering, University of Rajshahi, Bangladesh\\\small \texttt{[email address]}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Consumer health questions often contain peripheral details, which motivates summarizing a question before passing it to a large language model (LLM). However, a shorter input may also remove clinically relevant information. This paper presents a paired comparison of original and human-annotated summarized Bangla consumer health questions using four LLM configurations spanning paid and free cost tiers. For each of 300 questions, both input versions were sent to each model, producing 2,400 answers. Two LLM-based evaluators scored answers on medical accuracy, completeness, safety, clarity, and helpfulness. In the current exported results, the primary weighted composite score was lower for summarized inputs in all four model groups. The estimated summary-minus-original differences ranged from $-0.099$ to $-0.243$, and the reported Holm-adjusted comparisons were statistically significant. The direction of the result was also consistent under equal-weight and geometric-mean composites and with a second evaluator. A 30-question entity spot-check yielded precision of 0.983 and recall of 0.940, although this small audit is not sufficient to establish a general entity-retention rate. These findings are preliminary: the full interaction analysis, human-rating validation, and remaining planned statistical checks must be completed before drawing deployment recommendations.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Bangla; consumer health questions; question summarization; medical question answering; large language models; LLM-as-a-judge
+
+\section{Introduction}
+Consumer health questions are frequently expressed in informal language and may include details that are difficult for an automated system to interpret. Question summarization is one possible way to make such inputs more concise, but the downstream effect on answer quality cannot be inferred from summary quality alone. Prior work has studied consumer-health question answering and the role of question summarization \cite{benabacha2016role}, while BanglaCHQ-Summ introduced paired Bangla medical-query and summary data for this task \cite{khan2023banglachqsumm}. Later studies evaluated LLMs for Bangla consumer-health-query summarization and faithful cross-lingual summarization \cite{abrar2024banglasumm,abrar2025faithful}. These studies motivate the use of human-annotated question-summary pairs, but they do not by themselves establish whether a summary improves the quality of a separate LLM's medical answer.
+
+This question matters in budget-constrained deployments. Summarization may reduce input length, but clinically important details such as symptom duration, medication, or numeric values could be omitted. Work on medical LLMs has also shown that model responses may be sensitive to distracting or extraneous information \cite{vishwanath2025distracted}. The relationship between concision and answer quality therefore needs to be measured directly rather than assumed.
+
+This study compares answers generated from original and human-annotated summarized Bangla consumer health questions across four model configurations. The current analysis focuses on: (1) the within-model difference in answer-quality scores between the two input formats; (2) the consistency of this difference across evaluators and composite-score definitions; and (3) descriptive evidence about entity-extraction accuracy and API cost. A formal model-tier interaction test and several validation analyses remain outstanding.
+
+\section{Related Work}
+\subsection{Bangla consumer-health questions and summarization}
+Khan et al. introduced BanglaCHQ-Summ, a dataset of Bangla medical queries paired with abstractive summaries \cite{khan2023banglachqsumm}. Abrar et al. subsequently evaluated LLMs on Bangla consumer-health-query summarization \cite{abrar2024banglasumm}, and later investigated faithful summarization across languages \cite{abrar2025faithful}. These contributions establish a foundation for studying Bangla question condensation. The present work differs by treating the original and summarized question as alternative inputs to a downstream answer-generation task, with answer quality as the main outcome.
+
+More broadly, Ben Abacha and Demner-Fushman examined question summarization and information-source restriction in consumer-health question answering \cite{benabacha2016role}. Work on consumer-health question summarization datasets also highlights that preserving the information needed to understand a health question is central to the task \cite{basu2025chqsumm}. The current experiment builds on this motivation but does not assume that a shorter question necessarily yields a better answer.
+
+\subsection{Medical LLM evaluation and evaluator reliability}
+Recent work has assessed LLMs on medical question answering, including zero-shot evaluation and LLM-based judging \cite{adib2025medicalqa}. However, LLM-based evaluators can exhibit systematic biases. Length-controlled evaluation research specifically identifies response length as a potential confounder \cite{dubois2024length}, and recent systematic work has examined bias-mitigation strategies in LLM-as-a-judge pipelines \cite{soumik2026judging}. Accordingly, this study reports two-judge agreement and evaluates the direction of the main finding under multiple composite-score definitions. The current results should nevertheless be interpreted as rubric-based model judgments, not as a substitute for clinical expert assessment.
+
+\section{Methodology}
+\subsection{Dataset and paired design}
+The experiment uses the BanglaCHQ-Summ dataset, which contains original Bangla consumer-health questions and corresponding human-annotated summaries \cite{khan2023banglachqsumm}. A random sample of 300 question pairs was selected for the main run. The current project notes describe length filtering before sampling; the exact inclusion range and sampling seed should be copied from the final executable analysis script before submission [TODO]. Each sampled case was evaluated in both conditions: (i) the original question and (ii) its paired summary. This paired design keeps the underlying health-information need fixed while changing the input representation.
+
+\subsection{Models and answer generation}
+Four model configurations were evaluated: a high-cost model (reported identifier: \texttt{openai/gpt-5.6-sol}), a mid-cost model (\texttt{openai/gpt-5.6-terra}), a large free-tier model (\texttt{openai/gpt-oss-120b}), and a small free-tier model (\texttt{openai/gpt-oss-20b}). The exact provider identifiers, snapshot versions, and experiment dates must be verified against the request logs [TODO]. Each model generated one answer for each of the 300 questions in each input condition, resulting in $300\times2\times4=2{,}400$ final answer records.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=5mm and 7mm,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=8mm,text width=0.83\linewidth,font=\small,fill=blue!4},
+  split/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,text width=0.38\linewidth,font=\small,fill=green!5},
+  arr/.style={-{Stealth[length=2mm]},thick}
+]
+\node[box] (data) {BanglaCHQ-Summ: 300 paired health questions};
+\node[split,below left=of data] (orig) {Original question};
+\node[split,below right=of data] (summ) {Human-annotated summary};
+\draw[arr] (data.south) -- ++(0,-2mm) -| (orig.north);
+\draw[arr] (data.south) -- ++(0,-2mm) -| (summ.north);
+\node[box,below=11mm of $(orig.south)!0.5!(summ.south)$] (models) {Four LLM configurations; same model evaluated on both input formats};
+\draw[arr] (orig.south) -- ++(0,-3mm) -| (models.north);
+\draw[arr] (summ.south) -- ++(0,-3mm) -| (models.north);
+\node[box,below=of models] (answers) {2,400 generated answers};
+\node[split,below left=of answers] (judge1) {Claude evaluator};
+\node[split,below right=of answers] (judge2) {DeepSeek evaluator};
+\draw[arr] (models) -- (answers);
+\draw[arr] (answers.south) -- ++(0,-2mm) -| (judge1.north);
+\draw[arr] (answers.south) -- ++(0,-2mm) -| (judge2.north);
+\node[box,below=11mm of $(judge1.south)!0.5!(judge2.south)$] (stats) {Composite scores, paired comparisons, robustness checks, evaluator agreement, and cost summaries};
+\draw[arr] (judge1.south) -- ++(0,-3mm) -| (stats.north);
+\draw[arr] (judge2.south) -- ++(0,-3mm) -| (stats.north);
+\end{tikzpicture}%
+}
+\caption{Experimental workflow reconstructed from the available result files. The figure describes the current main run; planned analyses not yet present in the result exports are not implied to be complete.}
+\label{fig:workflow}
+\end{figure}
+
+\subsection{Answer-quality evaluation}
+Two LLM evaluators, Claude and DeepSeek, scored answers on five dimensions: medical accuracy, completeness, safety, clarity, and helpfulness, each using a five-point rubric. The analysis files contain weighted, equal-weight, and geometric-mean composite scores. The precise primary-composite weighting and the full judge prompt should be reported verbatim from the final rubric and prompt file [TODO]. LLM-based evaluation is scalable, but prior work cautions that automatic evaluators can be affected by response characteristics such as length \cite{dubois2024length,soumik2026judging}. For this reason, the current paper reports evaluator agreement and composite-score sensitivity rather than relying on a single score definition alone.
+
+\subsection{Entity spot-check and cost accounting}
+An entity-extraction spot-check was performed on 30 questions. The exported summary reports true positives (TP), false positives (FP), and false negatives (FN), from which precision and recall were computed. This small audit is descriptive and should not be interpreted as a full validation of information retention across all 300 cases. API costs were summarized from the available token and cost logs; reported free-tier costs are those recorded in the experiment export and do not imply that inference has no computational cost.
+
+\subsection{Statistical analysis}
+The current statistics export reports paired mean differences, confidence intervals, effect-size estimates, raw $p$-values, and Holm-adjusted $p$-values for the four model groups. The difference is defined in the exported results as summary minus original; negative values therefore indicate lower scores for summary-input answers. The exact test implementation and confidence-interval procedure are not identifiable from the CSV summaries alone and must be verified against the analysis script [TODO]. The project plan specifies paired Wilcoxon tests, effect sizes, confidence intervals, and Holm--Bonferroni correction, but this draft does not treat the plan itself as proof that every analysis has been completed. Equal-weight and geometric-mean composites were used as robustness checks.
+
+\section{Results}
+\subsection{Primary original-versus-summary comparison}
+For all four model configurations, the current weighted-composite analysis shows a lower score for summary inputs than for original inputs (Table~\ref{tab:primary}). The estimated summary-minus-original difference ranged from $-0.099$ for the large free-tier model to $-0.243$ for the mid-cost model. The reported Holm-adjusted $p$-values were below 0.05 for all four comparisons. The effect-size values were largest in magnitude for the mid-cost and high-cost configurations. These results describe within-model differences; they do not, on their own, establish a statistically significant interaction between input format and cost tier.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Current primary weighted-composite results. Differences are summary minus original. Values shown as $p_{\mathrm{Holm}}=0.00000$ in the export are reported as $p<0.001$, not as a probability of exactly zero.}
+\label{tab:primary}
+\begin{tabular}{lrrrrr}
+\toprule
+Model group & $n$ pairs & Mean diff. & 95\% CI & Effect $r$ & $p_{\mathrm{Holm}}$\\
+\midrule
+Small free-tier & 300 & $-0.113$ & [$-0.180$, $-0.046$] & $-0.228$ & 0.00277\\
+Large free-tier & 300 & $-0.099$ & [$-0.168$, $-0.031$] & $-0.177$ & 0.01288\\
+Mid-cost & 300 & $-0.243$ & [$-0.295$, $-0.193$] & $-0.706$ & $<0.001$\\
+High-cost & 300 & $-0.227$ & [$-0.285$, $-0.172$] & $-0.587$ & $<0.001$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mean composite scores}
+Figure~\ref{fig:scores} visualizes the Claude evaluator's exported weighted-composite means. In every model group, the summary condition has a lower mean than the original condition. The magnitude of the score difference varies across model groups, but a formal cross-tier interaction test is still required before claiming that one tier is affected significantly more than another.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=8pt,
+  width=0.98\linewidth,
+  height=6.2cm,
+  ymin=0, ymax=5.5,
+  ylabel={Weighted composite score (1--5)},
+  symbolic x coords={High-cost,Mid-cost,Large free,Small free},
+  xtick=data,
+  x tick label style={font=\small,rotate=0,align=center},
+  ymajorgrids=true,
+  grid style={dotted,gray!50},
+  legend style={at={(0.5,1.02)},anchor=south,legend columns=2,font=\small,draw=none},
+  enlarge x limits=0.16,
+  nodes near coords style={font=\scriptsize},
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=2}
+]
+\addplot coordinates {(High-cost,4.347) (Mid-cost,4.298) (Large free,2.760) (Small free,2.595)};
+\addplot coordinates {(High-cost,4.120) (Mid-cost,4.055) (Large free,2.661) (Small free,2.482)};
+\legend{Original,Summary}
+\end{axis}
+\end{tikzpicture}
+\caption{Claude-evaluated weighted-composite means for original and summarized inputs. These are observed means from the current export, not human-expert ratings.}
+\label{fig:scores}
+\end{figure}
+
+\subsection{Robustness across evaluators and score definitions}
+The direction of the result was consistent across the current robustness export. For both Claude and DeepSeek, all reported summary-minus-original differences were negative under weighted, equal-weight, and geometric-mean composites. Under the weighted composite, DeepSeek's estimated differences ranged from $-0.094$ (small free-tier) to $-0.196$ (high-cost); all four reported Holm-adjusted comparisons were at or below 0.04654. This agreement supports the stability of the direction of the finding under the available evaluator and scoring variations, but does not eliminate potential shared evaluator bias.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Agreement between the two LLM evaluators. QWK denotes quadratic-weighted kappa.}
+\label{tab:agreement}
+\begin{tabular}{lrrrr}
+\toprule
+Dimension & Spearman $\rho$ & QWK & Exact agreement (\%) & Within $\pm1$ (\%)\\
+\midrule
+Medical accuracy & 0.863 & 0.762 & 42.63 & 96.17\\
+Completeness & 0.732 & 0.631 & 48.58 & 96.92\\
+Safety & 0.851 & 0.782 & 53.96 & 92.71\\
+Clarity & 0.661 & 0.492 & 53.33 & 93.21\\
+Helpfulness & 0.811 & 0.637 & 32.71 & 92.33\\
+Weighted composite & 0.881 & --- & --- & 86.88\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The evaluators showed strong rank correlation for the weighted composite ($\rho=0.881$), while exact agreement on individual dimensions was lower (32.7--54.0\%). Thus, they tended to rank answers similarly but did not always assign identical scores. The mean difference was positive for each reported dimension, with DeepSeek scores higher on average than Claude scores; this indicates a possible evaluator-specific scoring offset.
+
+\subsection{Entity spot-check and answer length}
+The 30-question entity spot-check reported 234 true positives, 4 false positives, and 15 false negatives, corresponding to precision of 0.983 and recall of 0.940. Thirteen of the 30 questions were flagged as having at least one extraction/coverage error. Missed entities most often involved duration (8 instances), followed by symptoms and medication (2 each); the remaining categories occurred once each. Because this audit is small and the exact unit of counting should be checked in the raw annotation sheet, these values are preliminary descriptive results rather than a reliable population-level estimate.
+
+Answers were shorter on summarized inputs for all four models. For example, mean answer length for the high-cost configuration decreased from 165.1 to 146.9 words, and for the large free-tier configuration from 370.4 to 327.2 words. Shorter responses did not coincide with higher composite scores in the current results. The relationship between entity retention and answer quality has not yet been statistically tested.
+
+\subsection{Recorded API cost}
+The cost export reports US\$2.938 for 600 high-cost-model answers and US\$3.506 for 600 mid-cost-model answers, for a combined recorded paid-model cost of US\$6.444 across 1,200 answers. The two free-tier groups were recorded as US\$0.00 in the export. These figures are tied to the recorded usage and pricing assumptions; a cost-effectiveness ranking requires a clearly defined quality-per-dollar measure and confirmation that model identifiers and price snapshots are correct.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Recorded answer-generation cost and mean answer length.}
+\label{tab:cost}
+\begin{tabular}{lrrr}
+\toprule
+Model group & Answers & Recorded cost (USD) & Mean words\\
+\midrule
+High-cost & 600 & 2.938 & 156.0\\
+Mid-cost & 600 & 3.506 & 160.7\\
+Large free-tier & 600 & 0.000 & 348.8\\
+Small free-tier & 600 & 0.000 & 281.6\\
+\midrule
+Paid models combined & 1,200 & 6.444 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The main preliminary observation is that human-annotated summaries did not improve the evaluated answer-quality composite in this run. All four model groups showed lower scores under summary input, and the direction remained negative across both LLM evaluators and three composite definitions. This contrasts with the intuitive assumption that a shorter question will necessarily be easier to answer. It is consistent with the possibility that condensation can remove details needed for safe, complete medical responses, although the current analysis does not yet establish that entity loss caused the score decrease.
+
+The effect estimates were larger in magnitude for the mid-cost and high-cost groups than for the free-tier groups. This pattern should be treated as descriptive rather than as evidence that paid models are more harmed by summarization: a direct input-format-by-model interaction test and appropriate uncertainty estimates are still required. Similarly, the entity spot-check suggests that duration and symptom-related information deserve close inspection, but the audit sample is too small to generalize to the full dataset.
+
+Evaluator agreement was encouraging in terms of rank correlation, especially for the weighted composite, but exact agreement was modest. This matters because automated evaluation can be influenced by rubric interpretation, answer length, and other systematic biases \cite{dubois2024length,soumik2026judging,norman2026reliability}. The current two-judge analysis is a useful robustness check, not proof of clinical validity. Human evaluation and medical-background review should be completed and reported before the scores are interpreted as clinically meaningful.
+
+The recorded cost data show that the paid-model portion of this run cost approximately US\$6.44 for 1,200 answers. However, lower recorded API cost alone does not establish that a model is more cost-effective; quality, safety, latency, and any unrecorded operational costs should be considered together. A deployment recommendation would therefore be premature.
+
+\section{Limitations and Remaining Analyses}
+This is a demo manuscript based on partial exported results. First, the exact test implementation, CI procedure, model snapshots, sampling seed, question-length filter, and composite-score weights need to be confirmed from the executable scripts and prompt logs. Second, the formal interaction analysis across model tiers has not been completed. Third, the planned association between entity retention/coverage and answer quality is not yet reported. Fourth, the human-rater files have not yet been summarized into inter-rater agreement with the LLM judges, and the planned medical-background review is not represented in the current result tables. Fifth, the 30-question entity spot-check is small. Finally, both primary and secondary evaluators are LLMs; shared biases and limited clinical calibration remain possible. These limitations preclude strong causal or deployment claims at this stage.
+
+\section{Conclusion}
+In the currently available 300-pair experiment, summarized Bangla consumer-health questions were associated with lower LLM-judge weighted-composite answer scores than their original counterparts across four model configurations. The direction was robust to two evaluators and three composite-score definitions, while the recorded paid-model generation cost was US\$6.44. The evidence is preliminary: a formal tier-interaction test, entity-retention versus quality analysis, human-versus-judge validation, and final protocol verification are needed before drawing definitive conclusions. The practical implication at this stage is not that question summarization should always be avoided, but that its downstream effect on answer quality should be measured rather than assumed.
+
+\section*{Reproducibility note}
+The available archive contains result exports and the judge prompt, but the code, full run configuration, complete scoring rubric, exact price snapshot, and model-version log were not available in the result archive reviewed for this draft. Add a public repository and versioned artifact references here when they are ready [TODO].
+
+\bibliographystyle{plain}
+\bibliography{References}
+\end{document}

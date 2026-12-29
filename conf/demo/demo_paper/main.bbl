@@ -1,0 +1,53 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\newblock}{}
+\bibitem{benabacha2016role}
+Asma Ben Abacha and Dina Demner-Fushman.
+\newblock On the role of question summarization and information source restriction in consumer health question answering.
+\newblock 2016. Bibliographic venue and page details should be verified against the supplied PDF.
+
+\bibitem{khan2023banglachqsumm}
+Alvi Aveen Khan, Fida Kamal, Md. Abrar Chowdhury, Tasnim Ahmed, Md. Tahmid Rahman Laskar, and Sabbir Ahmed.
+\newblock {BanglaCHQ-Summ}: An abstractive summarization dataset for medical queries in Bangla conversational speech.
+\newblock In \emph{Proceedings of the First Workshop on Bangla Language Processing}, 2023.
+
+\bibitem{abrar2024banglasumm}
+Ajwad Abrar, Farzana Tabassum, and Sabbir Ahmed.
+\newblock Performance evaluation of large language models in Bangla consumer health query summarization.
+\newblock In \emph{2024 27th International Conference on Computer and Information Technology (ICCIT)}, 2024.
+
+\bibitem{abrar2025faithful}
+Ajwad Abrar, Nafisa Tabassum Oeshy, Prianka Maheru, Farzana Tabassum, and Tareque Mohmud Chowdhury.
+\newblock Faithful summarization of consumer health queries: A cross-lingual framework with LLMs.
+\newblock arXiv:2511.10768, 2025.
+
+\bibitem{vishwanath2025distracted}
+Krithik Vishwanath, Anton Alyakin, Daniel Alexander Alber, Jin Vivian Lee, Douglas Kondziolka, and Eric Karl Oermann.
+\newblock Medical large language models are easily distracted.
+\newblock arXiv:2504.01201, 2025.
+
+\bibitem{basu2025chqsumm}
+Abhishek Basu, Deepak Gupta, Dina Demner-Fushman, and Shweta Yadav.
+\newblock A dataset and benchmark for consumer healthcare question summarization.
+\newblock arXiv:2512.23637, 2025.
+
+\bibitem{adib2025medicalqa}
+Shefayat E. Shams Adib, Ahmed Alfey Sani, Ekramul Alam Esham, Ajwad Abrar, and Tareque Mohmud Chowdhury.
+\newblock Assessing large language models for medical QA: Zero-shot and LLM-as-a-judge evaluation.
+\newblock In \emph{2025 28th International Conference on Computer and Information Technology (ICCIT)}, 2025. Also available as arXiv:2602.14564.
+
+\bibitem{dubois2024length}
+Yann Dubois, Bal{\'a}zs Galambosi, Percy Liang, and Tatsunori B. Hashimoto.
+\newblock Length-controlled AlpacaEval: A simple way to debias automatic evaluators.
+\newblock arXiv:2404.04475, 2024 (version 2, 2025).
+
+\bibitem{soumik2026judging}
+Sadman Kabir Soumik.
+\newblock Judging the judges: A systematic evaluation of bias mitigation strategies in LLM-as-a-judge pipelines.
+\newblock \emph{Transactions on Machine Learning Research}, 2026. arXiv:2604.23178.
+
+\bibitem{norman2026reliability}
+Justin D. Norman, Michael U. Rivera, and D. Alex Hughes.
+\newblock Reliability without validity: A systematic, large-scale evaluation of LLM-as-a-judge models across agreement, consistency, and bias.
+\newblock arXiv:2606.19544, 2026.
+\end{thebibliography}
